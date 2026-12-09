@@ -14,10 +14,10 @@ namespace HuniePopArchiepelagoClient
     {
         public const string PluginGUID = "Dots.Archipelago.huniepop";
         public const string PluginName = "Hunie Pop";
-        public const string PluginVersion = "3.0.2";
+        public const string PluginVersion = "3.0.3";
         public static int compatworldmajor = 3;
         public static int compatworldminor = 0;
-        public static int compatworldbuild = 2;
+        public static int compatworldbuild = 3;
 
 
         public const string ModDisplayInfo = $"{PluginName} v{PluginVersion}";
@@ -58,6 +58,7 @@ namespace HuniePopArchiepelagoClient
             }
             //if (Input.GetKeyDown(KeyCode.F7))
             //{
+            //    ArchipelagoConsole.LogMessage($"ActiveScene: {Application.loadedLevelName}");
             //    ArchipelagoConsole.LogMessage($"gamestate: {GameManager.System.GameState}");
             //    ArchipelagoConsole.LogMessage($"puzzlestate: {GameManager.System.Puzzle.Game.puzzleGameState}");
             //}

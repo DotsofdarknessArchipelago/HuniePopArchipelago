@@ -12,6 +12,7 @@ using System.Linq;
 using System.Reflection;
 using System.Text;
 using UnityEngine;
+using static System.Collections.Specialized.BitVector32;
 
 namespace HuniePopArchiepelagoClient.HuniePop.Gameplay
 {
@@ -70,6 +71,10 @@ namespace HuniePopArchiepelagoClient.HuniePop.Gameplay
         {
 
             HuniePopArchipelago.ArchipelagoClient.session.DataStorage[Scope.Slot, "savefile"] = JsonConvert.SerializeObject(GameManager.System.SaveFile);
+            if(ArchipelagoClient.alist.seed != HuniePopArchipelago.ArchipelagoClient.session.RoomState.Seed)
+            {
+                ArchipelagoClient.alist.seed = HuniePopArchipelago.ArchipelagoClient.session.RoomState.Seed;
+            }
             HuniePopArchipelago.ArchipelagoClient.session.DataStorage[Scope.Slot, "archdata"] = JsonConvert.SerializeObject(ArchipelagoClient.alist);
 
             //using (StreamWriter file = File.CreateText(Application.persistentDataPath + "/archdata"))

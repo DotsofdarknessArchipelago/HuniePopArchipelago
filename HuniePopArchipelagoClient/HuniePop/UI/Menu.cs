@@ -48,6 +48,8 @@ namespace HuniePopArchiepelagoClient.UI
 
         public static bool eraseedit = true;
 
+        public static bool rebuilding = false;
+
         public static string playeruri = "localhost";
         public static string playername = "Player1";
         public static string playerpass = "";
@@ -341,130 +343,136 @@ namespace HuniePopArchiepelagoClient.UI
 
             if (!gs)
             {
-                if (GUI.Button(new Rect(0, 7 * (archsaverect1.height / 8), archsaverect1.width, archsaverect1.height / 8), s, buttonstyle1))
+                if (!rebuilding)
                 {
-                    ArchipelagoClient.alist.resetlist();
-
-                    SaveFile saveFile = new SaveFile
+                    if (GUI.Button(new Rect(0, 7 * (archsaverect1.height / 8), archsaverect1.width, archsaverect1.height / 8), s, buttonstyle1))
                     {
-                        //set some default values
-                        started = true,
-                        tutorialComplete = true,
-                        cellphoneUnlocked = true,
-                        endingSceneShown = true,
-                        settingsGender = 1,
-                        tutorialStep = 10,
-                        //set starting girl and starting location to be bedroom
-                        currentGirl = Convert.ToInt32(ArchipelagoClient.ServerData.slotData["start_girl"]),
-                        currentLocation = 22
-                    };
+                        ArchipelagoClient.alist.resetlist();
 
-                    //if a girl is disabled in logic add their panties to panties turned in to allow for completion goal
-                    if (!Convert.ToBoolean(ArchipelagoClient.ServerData.slotData["tiffany_enabled"])) { saveFile.pantiesTurnedIn.Add(277); saveFile.girls[1].gotPanties = true; }
-                    if (!Convert.ToBoolean(ArchipelagoClient.ServerData.slotData["aiko_enabled"])) { saveFile.pantiesTurnedIn.Add(278); saveFile.girls[2].gotPanties = true; }
-                    if (!Convert.ToBoolean(ArchipelagoClient.ServerData.slotData["kyanna_enabled"])) { saveFile.pantiesTurnedIn.Add(279); saveFile.girls[3].gotPanties = true; }
-                    if (!Convert.ToBoolean(ArchipelagoClient.ServerData.slotData["audrey_enabled"])) { saveFile.pantiesTurnedIn.Add(280); saveFile.girls[4].gotPanties = true; }
-                    if (!Convert.ToBoolean(ArchipelagoClient.ServerData.slotData["lola_enabled"])) { saveFile.pantiesTurnedIn.Add(281); saveFile.girls[5].gotPanties = true; }
-                    if (!Convert.ToBoolean(ArchipelagoClient.ServerData.slotData["nikki_enabled"])) { saveFile.pantiesTurnedIn.Add(282); saveFile.girls[6].gotPanties = true; }
-                    if (!Convert.ToBoolean(ArchipelagoClient.ServerData.slotData["jessie_enabled"])) { saveFile.pantiesTurnedIn.Add(283); saveFile.girls[7].gotPanties = true; }
-                    if (!Convert.ToBoolean(ArchipelagoClient.ServerData.slotData["beli_enabled"])) { saveFile.pantiesTurnedIn.Add(284); saveFile.girls[8].gotPanties = true; }
-                    if (!Convert.ToBoolean(ArchipelagoClient.ServerData.slotData["kyu_enabled"])) { saveFile.pantiesTurnedIn.Add(285); saveFile.girls[9].gotPanties = true; }
-                    if (!Convert.ToBoolean(ArchipelagoClient.ServerData.slotData["momo_enabled"])) { saveFile.pantiesTurnedIn.Add(286); saveFile.girls[10].gotPanties = true; }
-                    if (!Convert.ToBoolean(ArchipelagoClient.ServerData.slotData["celeste_enabled"])) { saveFile.pantiesTurnedIn.Add(287); saveFile.girls[11].gotPanties = true; }
-                    if (!Convert.ToBoolean(ArchipelagoClient.ServerData.slotData["venus_enabled"])) { saveFile.pantiesTurnedIn.Add(288); saveFile.girls[12].gotPanties = true; }
-
-
-                    //process archipelago item list for any unlocked girls and set them as been met
-                    for (int i = 0; i < ArchipelagoClient.alist.list.Count; i++)
-                    {
-                        if (ArchipelagoClient.alist.list[i].Id > Convert.ToInt32(ArchipelagoClient.ServerData.slotData["girl_unlock_start"]) && ArchipelagoClient.alist.list[i].Id <= Convert.ToInt32(ArchipelagoClient.ServerData.slotData["gift_item_start"]))
+                        SaveFile saveFile = new SaveFile
                         {
-                            saveFile.girls[(int)ArchipelagoClient.alist.list[i].Id - Convert.ToInt32(ArchipelagoClient.ServerData.slotData["girl_unlock_start"])].metStatus = 3;
-                            ArchipelagoClient.alist.list[i].processed = true;
-                        }
-                    }
+                            //set some default values
+                            started = true,
+                            tutorialComplete = true,
+                            cellphoneUnlocked = true,
+                            endingSceneShown = true,
+                            settingsGender = 1,
+                            tutorialStep = 10,
+                            //set starting girl and starting location to be bedroom
+                            currentGirl = Convert.ToInt32(ArchipelagoClient.ServerData.slotData["start_girl"]),
+                            currentLocation = 22
+                        };
 
-                    if (Convert.ToBoolean(ArchipelagoClient.ServerData.slotData["disable_girl_gifts"]))
-                    {
-                        foreach (var girl in saveFile.girls)
+                        //if a girl is disabled in logic add their panties to panties turned in to allow for completion goal
+                        if (!Convert.ToBoolean(ArchipelagoClient.ServerData.slotData["tiffany_enabled"])) { saveFile.pantiesTurnedIn.Add(277); saveFile.girls[1].gotPanties = true; }
+                        if (!Convert.ToBoolean(ArchipelagoClient.ServerData.slotData["aiko_enabled"])) { saveFile.pantiesTurnedIn.Add(278); saveFile.girls[2].gotPanties = true; }
+                        if (!Convert.ToBoolean(ArchipelagoClient.ServerData.slotData["kyanna_enabled"])) { saveFile.pantiesTurnedIn.Add(279); saveFile.girls[3].gotPanties = true; }
+                        if (!Convert.ToBoolean(ArchipelagoClient.ServerData.slotData["audrey_enabled"])) { saveFile.pantiesTurnedIn.Add(280); saveFile.girls[4].gotPanties = true; }
+                        if (!Convert.ToBoolean(ArchipelagoClient.ServerData.slotData["lola_enabled"])) { saveFile.pantiesTurnedIn.Add(281); saveFile.girls[5].gotPanties = true; }
+                        if (!Convert.ToBoolean(ArchipelagoClient.ServerData.slotData["nikki_enabled"])) { saveFile.pantiesTurnedIn.Add(282); saveFile.girls[6].gotPanties = true; }
+                        if (!Convert.ToBoolean(ArchipelagoClient.ServerData.slotData["jessie_enabled"])) { saveFile.pantiesTurnedIn.Add(283); saveFile.girls[7].gotPanties = true; }
+                        if (!Convert.ToBoolean(ArchipelagoClient.ServerData.slotData["beli_enabled"])) { saveFile.pantiesTurnedIn.Add(284); saveFile.girls[8].gotPanties = true; }
+                        if (!Convert.ToBoolean(ArchipelagoClient.ServerData.slotData["kyu_enabled"])) { saveFile.pantiesTurnedIn.Add(285); saveFile.girls[9].gotPanties = true; }
+                        if (!Convert.ToBoolean(ArchipelagoClient.ServerData.slotData["momo_enabled"])) { saveFile.pantiesTurnedIn.Add(286); saveFile.girls[10].gotPanties = true; }
+                        if (!Convert.ToBoolean(ArchipelagoClient.ServerData.slotData["celeste_enabled"])) { saveFile.pantiesTurnedIn.Add(287); saveFile.girls[11].gotPanties = true; }
+                        if (!Convert.ToBoolean(ArchipelagoClient.ServerData.slotData["venus_enabled"])) { saveFile.pantiesTurnedIn.Add(288); saveFile.girls[12].gotPanties = true; }
+
+
+                        //process archipelago item list for any unlocked girls and set them as been met
+                        for (int i = 0; i < ArchipelagoClient.alist.list.Count; i++)
                         {
-                            foreach (var gift in ArchipelagoClient.girldata[girl.Key].collection)
+                            if (ArchipelagoClient.alist.list[i].Id > Convert.ToInt32(ArchipelagoClient.ServerData.slotData["girl_unlock_start"]) && ArchipelagoClient.alist.list[i].Id <= Convert.ToInt32(ArchipelagoClient.ServerData.slotData["gift_item_start"]))
                             {
-                                if (!girl.Value.collection.Contains(ArchipelagoClient.girldata[girl.Key].collection.IndexOf(gift)))
+                                saveFile.girls[(int)ArchipelagoClient.alist.list[i].Id - Convert.ToInt32(ArchipelagoClient.ServerData.slotData["girl_unlock_start"])].metStatus = 3;
+                                ArchipelagoClient.alist.list[i].processed = true;
+                            }
+                        }
+
+                        if (Convert.ToBoolean(ArchipelagoClient.ServerData.slotData["disable_girl_gifts"]))
+                        {
+                            foreach (var girl in saveFile.girls)
+                            {
+                                foreach (var gift in ArchipelagoClient.girldata[girl.Key].collection)
                                 {
-                                    girl.Value.collection.Add(ArchipelagoClient.girldata[girl.Key].collection.IndexOf(gift));
+                                    if (!girl.Value.collection.Contains(ArchipelagoClient.girldata[girl.Key].collection.IndexOf(gift)))
+                                    {
+                                        girl.Value.collection.Add(ArchipelagoClient.girldata[girl.Key].collection.IndexOf(gift));
+                                    }
                                 }
                             }
                         }
-                    }
 
-                    if (Convert.ToBoolean(ArchipelagoClient.ServerData.slotData["disable_girl_questions"]))
-                    {
-                        foreach (var girl in saveFile.girls)
+                        if (Convert.ToBoolean(ArchipelagoClient.ServerData.slotData["disable_girl_questions"]))
                         {
-                            for (int i = 0; i < girl.Value.details.Length; i++)
+                            foreach (var girl in saveFile.girls)
                             {
-                                girl.Value.details[i] = true;
+                                for (int i = 0; i < girl.Value.details.Length; i++)
+                                {
+                                    girl.Value.details[i] = true;
+                                }
                             }
                         }
+
+                        //throw an error if there is no item in the archipelago item list or starting girl setting being null
+                        if (ArchipelagoClient.alist.list.Count == 0)
+                        {
+                            ArchipelagoConsole.LogMessage("ERROR IN SETTING UP SAVE DATA(no items recieved) PLEASE RESTART YOUR GAME");
+                            return;
+                        }
+                        if (saveFile.girls[saveFile.currentGirl].metStatus != 3)
+                        {
+                            ArchipelagoConsole.LogMessage("ERROR IN SETTING UP SAVE DATA(starting girl not unlocked properly) PLEASE RESTART YOUR GAME");
+                            return;
+                        }
+
+                        using (StreamWriter archfile = File.CreateText(Application.persistentDataPath + $"/archdata{Menu.slot}"))
+                        {
+                            JsonSerializer serializer = new JsonSerializer();
+                            serializer.Serialize(archfile, ArchipelagoClient.alist);
+                        }
+
+                        HuniePopArchipelago.showwindow = false;
+
+
+                        FieldInfo field = typeof(SaveData).GetField("_saveFiles", BindingFlags.NonPublic | BindingFlags.Instance);
+                        if (field != null)
+                        {
+                            SaveFile[] tempfile = [saveFile, new SaveFile(), new SaveFile(), new SaveFile()];
+                            field.SetValue(SaveUtils.GetSaveData(), tempfile);
+
+                            HuniePopArchipelago.ArchipelagoClient.session.DataStorage[Scope.Slot, "savefile"] = JsonConvert.SerializeObject(GameManager.System.SaveFile);
+                            HuniePopArchipelago.ArchipelagoClient.session.DataStorage[Scope.Slot, "slotsetup"] = true;
+
+                            MethodInfo dynMethod = ts.GetType().GetMethod("OnContinueGame", BindingFlags.NonPublic | BindingFlags.Instance);
+                            dynMethod.Invoke(ts, new object[] { 0 });
+                        }
+
+                        //MethodInfo dynMethod = ts.GetType().GetMethod("OnContinueGame", BindingFlags.NonPublic | BindingFlags.Instance);
+                        //dynMethod.Invoke(ts, new object[] { slot });
                     }
-
-                    //throw an error if there is no item in the archipelago item list or starting girl setting being null
-                    if (ArchipelagoClient.alist.list.Count == 0)
-                    {
-                        ArchipelagoConsole.LogMessage("ERROR IN SETTING UP SAVE DATA(no items recieved) PLEASE RESTART YOUR GAME");
-                        return;
-                    }
-                    if (saveFile.girls[saveFile.currentGirl].metStatus != 3)
-                    {
-                        ArchipelagoConsole.LogMessage("ERROR IN SETTING UP SAVE DATA(starting girl not unlocked properly) PLEASE RESTART YOUR GAME");
-                        return;
-                    }
-
-                    using (StreamWriter archfile = File.CreateText(Application.persistentDataPath + $"/archdata{Menu.slot}"))
-                    {
-                        JsonSerializer serializer = new JsonSerializer();
-                        serializer.Serialize(archfile, ArchipelagoClient.alist);
-                    }
-
-                    HuniePopArchipelago.showwindow = false;
-
-
-                    FieldInfo field = typeof(SaveData).GetField("_saveFiles", BindingFlags.NonPublic | BindingFlags.Instance);
-                    if (field != null)
-                    {
-                        SaveFile[] tempfile = [saveFile, new SaveFile(), new SaveFile(), new SaveFile()];
-                        field.SetValue(SaveUtils.GetSaveData(), tempfile);
-
-                        HuniePopArchipelago.ArchipelagoClient.session.DataStorage[Scope.Slot, "savefile"] = JsonConvert.SerializeObject(GameManager.System.SaveFile);
-                        HuniePopArchipelago.ArchipelagoClient.session.DataStorage[Scope.Slot, "slotsetup"] = true;
-
-                        MethodInfo dynMethod = ts.GetType().GetMethod("OnContinueGame", BindingFlags.NonPublic | BindingFlags.Instance);
-                        dynMethod.Invoke(ts, new object[] { 0 });
-                    }
-
-                    //MethodInfo dynMethod = ts.GetType().GetMethod("OnContinueGame", BindingFlags.NonPublic | BindingFlags.Instance);
-                    //dynMethod.Invoke(ts, new object[] { slot });
                 }
             }
             else
             {
-                if (GUI.Button(new Rect(0, 7 * (archsaverect1.height / 8), archsaverect1.width, archsaverect1.height / 8), s, buttonstyle1))
+                if (!rebuilding)
                 {
-                    HuniePopArchipelago.showwindow = false;
-
-                    HuniePopArchipelago.BepinLogger.LogMessage("SLOT STARTED ALREADY");
-                    HuniePopArchipelago.BepinLogger.LogMessage("PLAYERFILE:");
-                    HuniePopArchipelago.BepinLogger.LogMessage(ArchipelagoClient.connectedplayerfile);
-
-                    FieldInfo field = typeof(SaveData).GetField("_saveFiles", BindingFlags.NonPublic | BindingFlags.Instance);
-                    if (field != null)
+                    if (GUI.Button(new Rect(0, 7 * (archsaverect1.height / 8), archsaverect1.width, archsaverect1.height / 8), s, buttonstyle1))
                     {
-                        SaveFile[] tempfile = [JsonConvert.DeserializeObject<SaveFile>(ArchipelagoClient.connectedplayerfile), new SaveFile(), new SaveFile(), new SaveFile()];
-                        field.SetValue(SaveUtils.GetSaveData(), tempfile);
+                        HuniePopArchipelago.showwindow = false;
 
-                        MethodInfo dynMethod = ts.GetType().GetMethod("OnContinueGame", BindingFlags.NonPublic | BindingFlags.Instance);
-                        dynMethod.Invoke(ts, new object[] { 0 });
+                        HuniePopArchipelago.BepinLogger.LogMessage("SLOT STARTED ALREADY");
+                        HuniePopArchipelago.BepinLogger.LogMessage("PLAYERFILE:");
+                        HuniePopArchipelago.BepinLogger.LogMessage(ArchipelagoClient.connectedplayerfile);
+
+                        FieldInfo field = typeof(SaveData).GetField("_saveFiles", BindingFlags.NonPublic | BindingFlags.Instance);
+                        if (field != null)
+                        {
+                            SaveFile[] tempfile = [JsonConvert.DeserializeObject<SaveFile>(ArchipelagoClient.connectedplayerfile), new SaveFile(), new SaveFile(), new SaveFile()];
+                            field.SetValue(SaveUtils.GetSaveData(), tempfile);
+
+                            MethodInfo dynMethod = ts.GetType().GetMethod("OnContinueGame", BindingFlags.NonPublic | BindingFlags.Instance);
+                            dynMethod.Invoke(ts, new object[] { 0 });
+                        }
                     }
                 }
             }

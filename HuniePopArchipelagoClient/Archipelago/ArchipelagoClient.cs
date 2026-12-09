@@ -166,8 +166,8 @@ namespace HuniePopArchiepelagoClient.Archipelago
                 else
                 {
                     ArchipelageItemList alist2 = JsonConvert.DeserializeObject<ArchipelageItemList>(alists);
-                    ArchipelagoConsole.LogMessage("SERVER ARCHDATA:");
-                    ArchipelagoConsole.LogMessage(alists.ToString());
+                    HuniePopArchipelago.BepinLogger.LogMessage("SERVER ARCHDATA:");
+                    HuniePopArchipelago.BepinLogger.LogMessage(alists.ToString());
                     if (alist2.seed != "")
                     {
                         alist.merge(alist2.list);

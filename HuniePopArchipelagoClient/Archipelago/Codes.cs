@@ -1,12 +1,17 @@
-﻿using Archipelago.MultiClient.Net.Packets;
+﻿using Archipelago.MultiClient.Net.Enums;
+using Archipelago.MultiClient.Net.Packets;
 using HuniePopArchiepelagoClient;
 using HuniePopArchiepelagoClient.Archipelago;
+using HuniePopArchiepelagoClient.HuniePop.Gameplay;
+using HuniePopArchiepelagoClient.HuniePop.Girls;
 using HuniePopArchiepelagoClient.UI;
+using Newtonsoft.Json;
 using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Text;
 using UnityEngine;
 
@@ -37,7 +42,7 @@ namespace HuniePopArchipelagoClient.Archipelago
             }
             if (msg == "$resetitems")
             {
-                ArchipelagoClient.alist = new ArchipelageItemList();
+                ArchipelagoClient.alist.resetlist();
                 HuniePopArchipelago.ArchipelagoClient.session.Socket.SendPacket(new SyncPacket());
                 ArchipelagoConsole.LogMessage("Items reset please move locations to re-process them");
             }
@@ -52,7 +57,10 @@ namespace HuniePopArchipelagoClient.Archipelago
             }
             if (msg == "$deldata")
             {
-                File.Delete(Application.persistentDataPath + "/archdata");
+                HuniePopArchipelago.ArchipelagoClient.session.DataStorage[Scope.Slot, "savefile"] = "";
+                HuniePopArchipelago.ArchipelagoClient.session.DataStorage[Scope.Slot, "archdata"] = "";
+                HuniePopArchipelago.ArchipelagoClient.session.DataStorage[Scope.Slot, "slotsetup"] = false;
+                HuniePopArchipelago.ArchipelagoClient.session.Socket.SendPacket(new SyncPacket());
             }
             if (msg == "$goal")
             {
@@ -152,11 +160,159 @@ namespace HuniePopArchipelagoClient.Archipelago
                 ArchipelagoConsole.LogMessage($"TOGGLING DEATH LINK FROM {DeathLinkHandler.deathLinkEnabled} -> {!DeathLinkHandler.deathLinkEnabled}");
                 HuniePopArchipelago.ArchipelagoClient.DeathLinkHandler.ToggleDeathLink();
             }
+            if (msg == "$rebuild")
+            {
+                if (GameManager.System.GameState == GameState.TITLE)
+                {
+                    ArchipelagoConsole.LogMessage($"Rebuilding save data based on completed locations");
+                    SaveFile saveFile = new SaveFile
+                    {
+                        //set some default values
+                        started = true,
+                        tutorialComplete = true,
+                        cellphoneUnlocked = true,
+                        endingSceneShown = true,
+                        settingsGender = 1,
+                        tutorialStep = 10,
+                        //set starting girl and starting location to be bedroom
+                        currentGirl = Convert.ToInt32(ArchipelagoClient.ServerData.slotData["start_girl"]),
+                        currentLocation = 22
+                    };
+
+
+                    int sleep_start = Convert.ToInt32(ArchipelagoClient.ServerData.slotData[$"sleep_loc_start"]);
+
+                    foreach (var girl in saveFile.girls)
+                    {
+                        string girlname = GameManager.Data.Girls.Get(girl.Key).firstName.ToLower();
+                        HuniePopArchipelago.BepinLogger.LogMessage($"rebuilding data for {girlname}");
+
+                        int date_start = Convert.ToInt32(ArchipelagoClient.ServerData.slotData[$"{girlname}_date_loc_start"]);
+                        int gift_start = Convert.ToInt32(ArchipelagoClient.ServerData.slotData[$"{girlname}_gift_loc_start"]);
+                        int question_start = Convert.ToInt32(ArchipelagoClient.ServerData.slotData[$"{girlname}_question_loc_start"]);
+
+                        //if a girl is disabled in logic add their panties to panties turned in to allow for completion goal
+                        if (!Convert.ToBoolean(ArchipelagoClient.ServerData.slotData[$"{girlname}_enabled"]))
+                        {
+                            saveFile.pantiesTurnedIn.Add(GameManager.Data.Girls.Get(girl.Key).pantiesItem.id);
+                            girl.Value.gotPanties = true;
+                            continue;
+                        }
+
+
+                        //unlock girls that have their unlock item
+                        if (ArchipelagoClient.alist.hasitem(Convert.ToInt32(ArchipelagoClient.ServerData.slotData["girl_unlock_start"]) + girl.Key)) { girl.Value.metStatus = 3; }
+
+                        //unlock gifts based on completed locations
+                        if (Convert.ToBoolean(ArchipelagoClient.ServerData.slotData["disable_girl_gifts"]))
+                        {
+                            foreach (var gift in ArchipelagoClient.girldata[girl.Key].collection)
+                            {
+                                if (!girl.Value.collection.Contains(ArchipelagoClient.girldata[girl.Key].collection.IndexOf(gift)))
+                                {
+                                    girl.Value.collection.Add(ArchipelagoClient.girldata[girl.Key].collection.IndexOf(gift));
+                                }
+                            }
+                        }
+                        else
+                        {
+                            foreach (var gift in ArchipelagoClient.girldata[girl.Key].collection)
+                            {
+                                if (ArchipelagoClient.ServerData.CheckedLocations.Contains(gift_start + IDs.giftidtooffset(gift.id)))
+                                {
+                                    if (!girl.Value.collection.Contains(ArchipelagoClient.girldata[girl.Key].collection.IndexOf(gift)))
+                                    {
+                                        girl.Value.collection.Add(ArchipelagoClient.girldata[girl.Key].collection.IndexOf(gift));
+                                    }
+                                }
+                            }
+                        }
+
+                        //unlock questions based on completed locations
+                        if (Convert.ToBoolean(ArchipelagoClient.ServerData.slotData["disable_girl_questions"]))
+                        {
+                            girl.Value.details = [true, true, true, true, true, true, true, true, true, true, true, true];
+                        }
+                        else
+                        {
+                            girl.Value.details =
+                                [
+                                ArchipelagoClient.ServerData.CheckedLocations.Contains(question_start + 1),
+                                ArchipelagoClient.ServerData.CheckedLocations.Contains(question_start + 2),
+                                ArchipelagoClient.ServerData.CheckedLocations.Contains(question_start + 3),
+                                ArchipelagoClient.ServerData.CheckedLocations.Contains(question_start + 4),
+                                ArchipelagoClient.ServerData.CheckedLocations.Contains(question_start + 5),
+                                ArchipelagoClient.ServerData.CheckedLocations.Contains(question_start + 6),
+                                ArchipelagoClient.ServerData.CheckedLocations.Contains(question_start + 7),
+                                ArchipelagoClient.ServerData.CheckedLocations.Contains(question_start + 8),
+                                ArchipelagoClient.ServerData.CheckedLocations.Contains(question_start + 9),
+                                ArchipelagoClient.ServerData.CheckedLocations.Contains(question_start + 10),
+                                ArchipelagoClient.ServerData.CheckedLocations.Contains(question_start + 11),
+                                ArchipelagoClient.ServerData.CheckedLocations.Contains(question_start + 12)
+                                ];
+                        }
+
+                        //unlock relationship levels based on completed locations
+                        if (ArchipelagoClient.ServerData.CheckedLocations.Contains(date_start + 1)) { girl.Value.relationshipLevel = 2; }
+                        if (ArchipelagoClient.ServerData.CheckedLocations.Contains(date_start + 2)) { girl.Value.relationshipLevel = 3; }
+                        if (ArchipelagoClient.ServerData.CheckedLocations.Contains(date_start + 3)) { girl.Value.relationshipLevel = 4; }
+                        if (ArchipelagoClient.ServerData.CheckedLocations.Contains(date_start + 4)) { girl.Value.relationshipLevel = 5; }
+
+                        if (ArchipelagoClient.ServerData.CheckedLocations.Contains(sleep_start + girl.Key)) { girl.Value.gotPanties = true; }
+
+                        HuniePopArchipelago.BepinLogger.LogMessage($"done rebuilding data for {girlname}");
+
+                    }
+
+                    ArchipelagoConsole.LogMessage("Rebuilding save data complete, saving and going into game");
+
+                    //reset item list
+                    ArchipelagoClient.alist.resetlist();
+                    HuniePopArchipelago.ArchipelagoClient.session.Socket.SendPacket(new SyncPacket());
+
+                    //save everything and go into game
+                    FieldInfo field = typeof(SaveData).GetField("_saveFiles", BindingFlags.NonPublic | BindingFlags.Instance);
+                    if (field != null)
+                    {
+                        SaveFile[] tempfile = [saveFile, new SaveFile(), new SaveFile(), new SaveFile()];
+                        field.SetValue(SaveUtils.GetSaveData(), tempfile);
+
+                        HuniePopArchipelago.ArchipelagoClient.session.DataStorage[Scope.Slot, "savefile"] = JsonConvert.SerializeObject(GameManager.System.SaveFile);
+                        HuniePopArchipelago.ArchipelagoClient.session.DataStorage[Scope.Slot, "slotsetup"] = true;
+
+                        HuniePopArchipelago.showwindow = false;
+
+                        MethodInfo dynMethod = Menu.ts.GetType().GetMethod("OnContinueGame", BindingFlags.NonPublic | BindingFlags.Instance);
+                        dynMethod.Invoke(Menu.ts, new object[] { 0 });
+                    }
+                }
+                else
+                {
+                    ArchipelagoConsole.LogMessage("Rebuilding save data is only available from the main menu, please go to the main menu and try again");
+                }
+            }
+            if (msg == "$voidfiller")
+            {
+                ArchipelagoConsole.LogMessage("REMOVING UNPROCESSED FILLER ITEMS FROM BEING PROCESSED");
+
+                int junk_item_start = Convert.ToInt32(ArchipelagoClient.ServerData.slotData["junk_item_start"]);
+
+                foreach (ArchipelagoItem i in ArchipelagoClient.alist.list)
+                {
+                    if (i.Id > junk_item_start)
+                    {
+                        i.processed = true;
+                    }
+                }
+                HuniePopArchipelago.ArchipelagoClient.session.DataStorage[Scope.Slot, "archdata"] = JsonConvert.SerializeObject(ArchipelagoClient.alist);
+                ArchipelagoConsole.LogMessage("Done removing filler items");
+            }
+
+
             if (msg == "$test")
             {
                 ArchipelagoConsole.LogMessage($"Your gamestate is {GameManager.System.GameState}");
             }
-
 
             //pulling game data
             if (msg == "$girls")
